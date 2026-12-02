@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mudandleaf-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mudandleaf
+      POSTGRES_PASSWORD: mudandleaf_dev_password
+      POSTGRES_DB: mudandleaf_pms
+      TZ: Asia/Colombo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mudandleaf -d mudandleaf_pms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: mudandleaf-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://mudandleaf:mudandleaf_dev_password@postgres:5432/mudandleaf_pms?schema=public
+      CORS_ORIGIN: http://localhost:3000
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-64-bytes}
+      APP_TIMEZONE: Asia/Colombo
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: mudandleaf-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:

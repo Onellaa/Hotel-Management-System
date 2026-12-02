@@ -1,0 +1,24 @@
+{
+  "name": "mud-and-leaf-pms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mud & Leaf — Intelligent Hotel Property Management System",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@mudandleaf/api & npm run dev --workspace=@mudandleaf/web",
+    "dev:api": "npm run dev --workspace=@mudandleaf/api",
+    "dev:web": "npm run dev --workspace=@mudandleaf/web",
+    "build": "npm run build --workspace=@mudandleaf/shared && npm run build --workspace=@mudandleaf/api && npm run build --workspace=@mudandleaf/web",
+    "db:generate": "npm run db:generate --workspace=@mudandleaf/api",
+    "db:migrate": "npm run db:migrate --workspace=@mudandleaf/api",
+    "db:push": "npm run db:push --workspace=@mudandleaf/api",
+    "db:seed": "npm run db:seed --workspace=@mudandleaf/api",
+    "test": "npm run test --workspace=@mudandleaf/api"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
